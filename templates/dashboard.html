@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - MyIslamicTracker{% endblock %}
+
+{% block content %}
+
+<!-- ── Page Header ─────────────────────────── -->
+<div class="page-header d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="page-title mb-0">
+      <i class="bi bi-house-door text-success"></i> Dashboard
+    </h1>
+    <p class="text-muted mb-0">{{ today.strftime('%A, %d %B %Y') }}</p>
+  </div>
+  <a href="{{ url_for('add_activity') }}" class="btn btn-mit-primary">
+    <i class="bi bi-plus-circle"></i> Log Activity
+  </a>
+</div>
+
+<!-- ── Motivational Reminder ──────────────── -->
+{% if reminder %}
+<div class="alert alert-reminder alert-dismissible fade show mb-4" role="alert">
+  <i class="bi bi-stars me-2"></i>
+  <strong>Islamic Reminder:</strong> {{ reminder }}
+  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+<!-- ── Summary Cards ──────────────────────── -->
+<div class="row g-3 mb-4">
+  <!-- Prayer Progress -->
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card card border-0 shadow-sm h-100">
+      <div class="card-body text-center">
+        <div class="stat-icon prayer-icon">🕌</div>
+        <div class="stat-number">{{ completed_count }}/5</div>
+        <div class="stat-label">Prayers Today</div>
+        <div class="progress mt-2" style="height:6px;">
+          <div class="progress-bar bg-success"
+               style="width: {{ (completed_count / 5 * 100)|int }}%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Activities Today -->
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card card border-0 shadow-sm h-100">
+      <div class="card-body text-center">
+        <div class="stat-icon">📋</div>
+        <div class="stat-number">{{ todays_activities|length }}</div>
+        <div class="stat-label">Activities Logged</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Family Members -->
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card card border-0 shadow-sm h-100">
+      <div class="card-body text-center">
+        <div class="stat-icon">👨‍👩‍👧</div>
+        <div class="stat-number">{{ family_summary|length }}</div>
+        <div class="stat-label">Family Members</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Missed Prayers -->
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card card border-0 shadow-sm h-100
+                {% if missed_count > 0 %}border-start border-danger border-3{% endif %}">
+      <div class="card-body text-center">
+        <div class="stat-icon">⚠️</div>
+        <div class="stat-number {% if missed_count > 0 %}text-danger{% endif %}">
+          {{ missed_count }}
+        </div>
+        <div class="stat-label">Missed Today</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Prayers & Activities Row ───────────── -->
+<div class="row g-4 mb-4">
+
+  <!-- Prayer Tracker -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-transparent border-0 pt-3 pb-0">
+        <h5 class="card-title mb-0">
+          <i class="bi bi-moon-stars text-success"></i> Today's Prayers
+        </h5>
+        <p class="text-muted small mt-1">Click ✓ to mark completed or ✗ to mark missed</p>
+      </div>
+      <div class="card-body">
+        <div class="prayer-grid">
+          {% for prayer in prayers_list %}
+            {% if prayer %}
+            <div class="prayer-item d-flex align-items-center justify-content-between p-3 mb-2 rounded
+                        {% if prayer.status == 'completed' %}prayer-done
+                        {% elif prayer.status == 'missed' %}prayer-missed
+                        {% else %}prayer-pending{% endif %}"
+                 id="prayer-row-{{ prayer.id }}">
+
+              <!-- Prayer Name + Icon -->
+              <div class="d-flex align-items-center gap-2">
+                <span class="prayer-name-icon">
+                  {% if prayer.prayer_name == 'Fajr' %}🌅
+                  {% elif prayer.prayer_name == 'Dhuhr' %}☀️
+                  {% elif prayer.prayer_name == 'Asr' %}🌤️
+                  {% elif prayer.prayer_name == 'Maghrib' %}🌇
+                  {% else %}🌙{% endif %}
+                </span>
+                <div>
+                  <strong>{{ prayer.prayer_name }}</strong>
+                  <span class="badge badge-prayer ms-1
+                    {% if prayer.status == 'completed' %}bg-success
+                    {% elif prayer.status == 'missed' %}bg-danger
+                    {% else %}bg-secondary{% endif %}">
+                    {{ prayer.status }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-success prayer-btn"
+                        onclick="updatePrayer({{ prayer.id }}, 'completed')"
+                        title="Mark Completed">
+                  <i class="bi bi-check-lg"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger prayer-btn"
+                        onclick="updatePrayer({{ prayer.id }}, 'missed')"
+                        title="Mark Missed">
+                  <i class="bi bi-x-lg"></i>
+                </button>
+              </div>
+
+            </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Today's Activities -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-transparent border-0 pt-3 pb-0 d-flex justify-content-between">
+        <h5 class="card-title mb-0">
+          <i class="bi bi-journal-check text-primary"></i> Today's Activities
+        </h5>
+        <a href="{{ url_for('add_activity') }}" class="btn btn-sm btn-outline-success">
+          <i class="bi bi-plus"></i> Add
+        </a>
+      </div>
+      <div class="card-body">
+        {% if todays_activities %}
+          {% for act in todays_activities %}
+          <div class="activity-item d-flex align-items-start gap-3 p-2 mb-2 rounded">
+            <span class="activity-type-icon">
+              {% if act.activity_type == 'quran' %}📖
+              {% elif act.activity_type == 'fasting' %}🌙
+              {% elif act.activity_type == 'charity' %}💚
+              {% elif act.activity_type == 'salah' %}🕌
+              {% else %}⭐{% endif %}
+            </span>
+            <div class="flex-grow-1">
+              <div class="d-flex justify-content-between">
+                <strong class="text-capitalize">{{ act.activity_type }}</strong>
+                <span class="badge
+                  {% if act.status == 'completed' %}bg-success{% else %}bg-secondary{% endif %}
+                  small">{{ act.status }}</span>
+              </div>
+              {% if act.details %}
+              <small class="text-muted">{{ act.details }}</small>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-center text-muted py-4">
+            <i class="bi bi-clipboard2 fs-2 d-block mb-2"></i>
+            No activities logged today yet.
+            <br/>
+            <a href="{{ url_for('add_activity') }}" class="btn btn-sm btn-mit-primary mt-2">
+              Log your first activity
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Family Prayer Summary ──────────────── -->
+{% if family_summary %}
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-transparent border-0 pt-3 pb-0">
+    <h5 class="card-title mb-0">
+      <i class="bi bi-people text-warning"></i> Family Prayer Summary – Today
+    </h5>
+  </div>
+  <div class="card-body">
+    <div class="row g-3">
+      {% for member in family_summary %}
+      <div class="col-sm-6 col-md-4 col-lg-3">
+        <div class="family-member-card text-center p-3 rounded">
+          <div class="member-avatar mb-2">
+            {{ member.username[0].upper() }}
+          </div>
+          <strong class="d-block">{{ member.username }}</strong>
+          <span class="text-muted small">{{ member.completed }}/5 prayers</span>
+          <div class="progress mt-2" style="height:5px;">
+            <div class="progress-bar
+              {% if member.completed == 5 %}bg-success
+              {% elif member.completed >= 3 %}bg-warning
+              {% else %}bg-danger{% endif %}"
+              style="width: {{ (member.completed / 5 * 100)|int }}%">
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+  /**
+   * Send prayer status update to the server via AJAX (fetch API).
+   * Updates the UI without reloading the whole page.
+   */
+  function updatePrayer(prayerId, status) {
+    // Build a FormData object (like a form submission)
+    const formData = new FormData();
+    formData.append('prayer_id', prayerId);
+    formData.append('status', status);
+
+    // Send POST request to /update_prayer
+    fetch('/update_prayer', {
+      method: 'POST',
+      body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        // Reload the page to reflect changes
+        location.reload();
+      } else {
+        alert('Could not update prayer. Please try again.');
+      }
+    })
+    .catch(err => {
+      console.error('Error:', err);
+    });
+  }
+</script>
+{% endblock %}

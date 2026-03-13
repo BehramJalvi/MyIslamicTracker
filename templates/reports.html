@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}Reports – MyIslamicTracker{% endblock %}
+
+{% block content %}
+
+<div class="page-header mb-4">
+  <h1 class="page-title">
+    <i class="bi bi-bar-chart-line text-success"></i> Reports & Progress
+  </h1>
+  <p class="text-muted">Visualize your Islamic activities over time.</p>
+</div>
+
+<!-- ── Activity Summary Cards ─────────────── -->
+<div class="row g-3 mb-4">
+  {% set icons = {'salah': '🕌', 'quran': '📖', 'fasting': '🌙', 'charity': '💚', 'other': '⭐'} %}
+  {% for atype, count in activity_totals.items() %}
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="stat-card card border-0 shadow-sm text-center p-3 h-100">
+      <div class="stat-icon">{{ icons.get(atype, '⭐') }}</div>
+      <div class="stat-number">{{ count }}</div>
+      <div class="stat-label text-capitalize">{{ atype }}</div>
+      <div class="text-muted" style="font-size:0.7rem;">last 7 days</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- ── Charts Row 1 ───────────────────────── -->
+<div class="row g-4 mb-4">
+
+  <!-- Chart 1: Weekly Prayer Consistency -->
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-transparent border-0 pt-3 pb-0">
+        <h5 class="card-title mb-0">
+          <i class="bi bi-moon-stars text-success"></i> Weekly Prayer Consistency
+        </h5>
+        <p class="text-muted small">Number of prayers completed each day (max 5)</p>
+      </div>
+      <div class="card-body">
+        <canvas id="prayerChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart 3: Family Participation -->
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-transparent border-0 pt-3 pb-0">
+        <h5 class="card-title mb-0">
+          <i class="bi bi-people text-warning"></i> Family Today
+        </h5>
+        <p class="text-muted small">Prayers completed per member</p>
+      </div>
+      <div class="card-body d-flex align-items-center justify-content-center">
+        {% if family_labels %}
+          <canvas id="familyChart" height="200"></canvas>
+        {% else %}
+          <p class="text-muted text-center">No family members yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Chart 2: Qur'an Reading ────────────── -->
+<div class="row g-4 mb-4">
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent border-0 pt-3 pb-0">
+        <h5 class="card-title mb-0">
+          <i class="bi bi-book text-primary"></i> Qur'an Reading – Last 30 Days
+        </h5>
+        <p class="text-muted small">Days with Qur'an reading activity logged</p>
+      </div>
+      <div class="card-body">
+        <canvas id="quranChart" height="80"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+  // ── Common Chart.js defaults ──────────────
+  Chart.defaults.font.family = "'Nunito', sans-serif";
+  Chart.defaults.color = '#666';
+
+  // ── Chart 1: Prayer Consistency ──────────
+  const prayerCtx = document.getElementById('prayerChart').getContext('2d');
+  new Chart(prayerCtx, {
+    type: 'bar',
+    data: {
+      labels: {{ labels_7 | tojson }},
+      datasets: [{
+        label: 'Prayers Completed',
+        data: {{ completed_7 | tojson }},
+        backgroundColor: function(context) {
+          // Color bars based on value: green=5, yellow=3-4, red<3
+          const value = context.dataset.data[context.dataIndex];
+          if (value === 5) return 'rgba(40, 167, 69, 0.8)';
+          if (value >= 3) return 'rgba(255, 193, 7, 0.8)';
+          return 'rgba(220, 53, 69, 0.8)';
+        },
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${ctx.raw}/5 prayers completed`
+          }
+        }
+      },
+      scales: {
+        y: {
+          min: 0,
+          max: 5,
+          ticks: { stepSize: 1 },
+          grid: { color: 'rgba(0,0,0,0.05)' }
+        },
+        x: {
+          grid: { display: false }
+        }
+      }
+    }
+  });
+
+  // ── Chart 2: Qur'an Reading ──────────────
+  const quranCtx = document.getElementById('quranChart').getContext('2d');
+  // Create gradient fill
+  const gradient = quranCtx.createLinearGradient(0, 0, 0, 200);
+  gradient.addColorStop(0, 'rgba(13, 110, 253, 0.4)');
+  gradient.addColorStop(1, 'rgba(13, 110, 253, 0.01)');
+
+  new Chart(quranCtx, {
+    type: 'line',
+    data: {
+      labels: {{ labels_30 | tojson }},
+      datasets: [{
+        label: "Qur'an Sessions",
+        data: {{ quran_30 | tojson }},
+        fill: true,
+        backgroundColor: gradient,
+        borderColor: 'rgba(13, 110, 253, 0.8)',
+        borderWidth: 2,
+        pointBackgroundColor: 'rgba(13, 110, 253, 1)',
+        pointRadius: 4,
+        tension: 0.4,  // smooth curve
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: {
+          min: 0,
+          ticks: { stepSize: 1 },
+          grid: { color: 'rgba(0,0,0,0.05)' }
+        },
+        x: {
+          // Only show every 5th label to avoid crowding
+          ticks: {
+            callback: function(val, index) {
+              return index % 5 === 0 ? this.getLabelForValue(val) : '';
+            }
+          },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+
+  // ── Chart 3: Family Participation (Doughnut) ──
+  {% if family_labels %}
+  const familyCtx = document.getElementById('familyChart').getContext('2d');
+  new Chart(familyCtx, {
+    type: 'doughnut',
+    data: {
+      labels: {{ family_labels | tojson }},
+      datasets: [{
+        data: {{ family_data | tojson }},
+        backgroundColor: [
+          'rgba(40, 167, 69, 0.8)',
+          'rgba(13, 110, 253, 0.8)',
+          'rgba(255, 193, 7, 0.8)',
+          'rgba(220, 53, 69, 0.8)',
+          'rgba(102, 16, 242, 0.8)',
+        ],
+        borderWidth: 2,
+        borderColor: '#fff',
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'bottom' },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${ctx.label}: ${ctx.raw}/5 prayers`
+          }
+        }
+      }
+    }
+  });
+  {% endif %}
+</script>
+{% endblock %}

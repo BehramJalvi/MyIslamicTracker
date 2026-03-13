@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Family – MyIslamicTracker{% endblock %}
+
+{% block content %}
+
+<div class="page-header d-flex justify-content-between align-items-start mb-4">
+  <div>
+    <h1 class="page-title">
+      <i class="bi bi-people text-warning"></i> Family
+    </h1>
+    <p class="text-muted">Manage your family group and invite new members.</p>
+  </div>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+    <i class="bi bi-house-door"></i> Back to Dashboard
+  </a>
+</div>
+
+<div class="row g-4">
+  <!-- Invite Code Card -->
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">
+          <i class="bi bi-key text-primary"></i> Invite Code
+        </h5>
+        <p class="text-muted small">Share this code with family members so they can join your family group.</p>
+
+        <div class="invite-code-box p-3 rounded mt-3">
+          <div class="d-flex align-items-center justify-content-between">
+            <span class="invite-code fw-bold">{{ family.invite_code }}</span>
+            <button class="btn btn-sm btn-outline-secondary" onclick="copyInviteCode()">
+              <i class="bi bi-clipboard"></i> Copy
+            </button>
+          </div>
+        </div>
+
+        <p class="text-muted small mt-3">
+          Tip: Your invite code is case-sensitive. Share it only with people you trust.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Members List -->
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title mb-4">
+          <i class="bi bi-people-fill text-success"></i> Members
+        </h5>
+
+        {% if members %}
+          <div class="row g-3">
+            {% for member in members %}
+              <div class="col-md-6">
+                <div class="family-member-card d-flex align-items-center p-3 rounded">
+                  <div class="member-avatar me-3">
+                    {{ member.username[0].upper() }}
+                  </div>
+                  <div class="flex-grow-1">
+                    <strong>{{ member.username }}</strong>
+                    <div class="text-muted small">
+                      {{ member.email }}
+                      {% if member.is_admin() %}
+                        • <span class="badge bg-success">Admin</span>
+                      {% else %}
+                        • <span class="badge bg-secondary">Member</span>
+                      {% endif %}
+                    </div>
+                  </div>
+
+                  {% if current_user.is_admin() and member.id != current_user.id %}
+                    <form method="POST" action="{{ url_for('remove_member', user_id=member.id) }}">
+                      <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove member">
+                        <i class="bi bi-person-dash"></i>
+                      </button>
+                    </form>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center text-muted py-5">
+            <i class="bi bi-people fs-1 d-block mb-3"></i>
+            No family members found.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function copyInviteCode() {
+    const code = document.querySelector('.invite-code').textContent.trim();
+    if (!code) return;
+
+    navigator.clipboard.writeText(code).then(() => {
+      alert('Invite code copied to clipboard!');
+    }).catch(() => {
+      alert('Unable to copy. Please copy the code manually.');
+    });
+  }
+</script>
+{% endblock %}

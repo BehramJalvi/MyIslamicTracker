@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Register – MyIslamicTracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="auth-card card shadow-sm border-0 mt-4">
+      <div class="card-body p-4">
+
+        <!-- Header -->
+        <div class="text-center mb-4">
+          <div class="auth-icon mb-2">🌙</div>
+          <h2 class="auth-title">Create Account</h2>
+          <p class="text-muted small">Join your family and start tracking Islamic activities.</p>
+        </div>
+
+        <!-- Register Form -->
+        <form method="POST" action="{{ url_for('register') }}">
+
+          <!-- Username -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Username</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-person"></i></span>
+              <input type="text" name="username" class="form-control"
+                     placeholder="e.g. Ahmad" required/>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email Address</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+              <input type="email" name="email" class="form-control"
+                     placeholder="your@email.com" required/>
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-lock"></i></span>
+              <input type="password" name="password" class="form-control"
+                     placeholder="Min. 6 characters" required minlength="6"/>
+            </div>
+          </div>
+
+          <hr class="my-3"/>
+          <p class="fw-semibold text-center mb-2">Family Setup</p>
+          <p class="text-muted small text-center mb-3">
+            Create a new family <strong>OR</strong> join an existing one with an invite code.
+          </p>
+
+          <!-- Option 1: Create Family -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">
+              <i class="bi bi-house-heart text-success"></i> Create a New Family
+            </label>
+            <input type="text" name="family_name" class="form-control"
+                   placeholder="e.g. Al-Rahman Family"/>
+            <div class="form-text text-muted">You will become the family admin.</div>
+          </div>
+
+          <!-- Divider -->
+          <div class="text-center text-muted my-2 small">— OR —</div>
+
+          <!-- Option 2: Join with Invite Code -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold">
+              <i class="bi bi-key text-primary"></i> Join Existing Family
+            </label>
+            <input type="text" name="invite_code" class="form-control"
+                   placeholder="Enter invite code (e.g. DEMO1234)" maxlength="8"/>
+            <div class="form-text text-muted">Ask your family admin for the invite code.</div>
+          </div>
+
+          <!-- Submit -->
+          <div class="d-grid">
+            <button type="submit" class="btn btn-mit-primary btn-lg">
+              <i class="bi bi-person-plus"></i> Create Account
+            </button>
+          </div>
+        </form>
+
+        <hr/>
+        <p class="text-center text-muted small mb-0">
+          Already have an account?
+          <a href="{{ url_for('login') }}" class="link-green fw-semibold">Login here</a>
+        </p>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
