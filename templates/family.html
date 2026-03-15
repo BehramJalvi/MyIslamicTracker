@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Family – MyIslamicTracker{% endblock %}
+
+{% block content %}
+
+<div class="page-header mb-4">
+  <h1 class="page-title">
+    <i class="bi bi-people text-warning"></i> Family: {{ family.name }}
+  </h1>
+  <p class="text-muted">Manage your family and invite members to join.</p>
+</div>
+
+<div class="row g-4">
+
+  <!-- Family Info Card -->
+  <div class="col-md-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h5 class="card-title mb-3">
+          <i class="bi bi-house-heart text-success"></i> Family Details
+        </h5>
+
+        <div class="info-row">
+          <span class="text-muted">Family Name</span>
+          <strong>{{ family.name }}</strong>
+        </div>
+        <div class="info-row">
+          <span class="text-muted">Total Members</span>
+          <strong>{{ members|length }}</strong>
+        </div>
+        <div class="info-row">
+          <span class="text-muted">Your Role</span>
+          <span class="badge {% if current_user.is_admin() %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+            {{ current_user.role }}
+          </span>
+        </div>
+
+        <!-- Invite Code (visible to everyone) -->
+        <div class="mt-4">
+          <label class="form-label fw-semibold">
+            <i class="bi bi-key text-primary"></i> Family Invite Code
+          </label>
+          <div class="invite-code-box d-flex align-items-center gap-2">
+            <code class="invite-code flex-grow-1 text-center" id="inviteCode">
+              {{ family.invite_code }}
+            </code>
+            <button class="btn btn-sm btn-outline-secondary"
+                    onclick="copyInviteCode()" title="Copy code">
+              <i class="bi bi-clipboard" id="copyIcon"></i>
+            </button>
+          </div>
+          <small class="text-muted d-block mt-1">
+            Share this code with family members so they can register and join.
+          </small>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Members List -->
+  <div class="col-md-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-transparent border-0 pt-3 pb-0">
+        <h5 class="card-title mb-0">
+          <i class="bi bi-person-lines-fill"></i> Members ({{ members|length }})
+        </h5>
+      </div>
+      <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+          {% for member in members %}
+          <div class="list-group-item d-flex align-items-center justify-content-between px-4 py-3">
+            <div class="d-flex align-items-center gap-3">
+              <!-- Avatar circle with first letter -->
+              <div class="member-avatar">{{ member.username[0].upper() }}</div>
+              <div>
+                <strong>{{ member.username }}</strong>
+                {% if member.id == current_user.id %}
+                  <span class="badge bg-light text-muted ms-1">You</span>
+                {% endif %}
+                <br/>
+                <small class="text-muted">{{ member.email }}</small>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge {% if member.role == 'admin' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                {{ member.role }}
+              </span>
+              <!-- Admin can remove other members -->
+              {% if current_user.is_admin() and member.id != current_user.id %}
+              <form method="POST"
+                    action="{{ url_for('remove_member', user_id=member.id) }}"
+                    onsubmit="return confirm('Remove {{ member.username }} from the family?')">
+                <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove member">
+                  <i class="bi bi-person-x"></i>
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- How to Add Members -->
+    <div class="card border-0 bg-light mt-3">
+      <div class="card-body p-3">
+        <h6 class="mb-2"><i class="bi bi-info-circle text-primary"></i> How to Add Members</h6>
+        <ol class="mb-0 small text-muted ps-3">
+          <li>Share the invite code: <strong>{{ family.invite_code }}</strong></li>
+          <li>Ask them to go to the <strong>Register</strong> page</li>
+          <li>They should enter the invite code in the "Join Existing Family" field</li>
+          <li>They will automatically be added to your family</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+  function copyInviteCode() {
+    const code = document.getElementById('inviteCode').textContent.trim();
+    navigator.clipboard.writeText(code).then(() => {
+      const icon = document.getElementById('copyIcon');
+      icon.className = 'bi bi-check-lg text-success';
+      setTimeout(() => { icon.className = 'bi bi-clipboard'; }, 2000);
+    });
+  }
+</script>
+{% endblock %}

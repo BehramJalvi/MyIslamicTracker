@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Login – MyIslamicTracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+
+    <!-- Card -->
+    <div class="auth-card card shadow-sm border-0 mt-4">
+      <div class="card-body p-4">
+
+        <!-- Header -->
+        <div class="text-center mb-4">
+          <div class="auth-icon mb-2">☪</div>
+          <h2 class="auth-title">Welcome Back</h2>
+          <p class="text-muted small">Assalamu Alaikum! Please login to continue.</p>
+        </div>
+
+        <!-- Login Form -->
+        <form method="POST" action="{{ url_for('login') }}">
+          <!-- Email -->
+          <div class="mb-3">
+            <label for="email" class="form-label fw-semibold">Email Address</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+              <input type="email" name="email" id="email"
+                     class="form-control" placeholder="your@email.com" required/>
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="mb-3">
+            <label for="password" class="form-label fw-semibold">Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-lock"></i></span>
+              <input type="password" name="password" id="password"
+                     class="form-control" placeholder="••••••••" required/>
+            </div>
+          </div>
+
+          <!-- Remember Me -->
+          <div class="mb-3 form-check">
+            <input type="checkbox" class="form-check-input" name="remember" id="remember"/>
+            <label class="form-check-label text-muted small" for="remember">
+              Remember me for 30 days
+            </label>
+          </div>
+
+          <!-- Submit -->
+          <div class="d-grid">
+            <button type="submit" class="btn btn-mit-primary btn-lg">
+              <i class="bi bi-box-arrow-in-right"></i> Login
+            </button>
+          </div>
+        </form>
+
+        <!-- Demo credentials hint -->
+        <div class="alert alert-light border mt-3 small">
+          <strong>Demo accounts:</strong><br/>
+          📧 ahmad@example.com / 🔑 admin123<br/>
+          📧 fatima@example.com / 🔑 member123
+        </div>
+
+        <!-- Link to Register -->
+        <hr/>
+        <p class="text-center text-muted small mb-0">
+          Don't have an account?
+          <a href="{{ url_for('register') }}" class="link-green fw-semibold">Register here</a>
+        </p>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
